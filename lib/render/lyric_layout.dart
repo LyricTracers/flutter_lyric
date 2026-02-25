@@ -119,35 +119,38 @@ class LyricLayout {
   );
 
   factory LyricLayout.updatePainters(
-    LyricLayout layout,
-  ) {
+    LyricLayout layout, {
+    LyricStyle? newStyle,
+  }) {
+    final style = newStyle ?? layout.style;
     final lineMetrics = <LineMetrics>[];
     final pool = TextPainterPool();
     for (var line in layout.metrics) {
       final textPainter = pool.acquire(
-        textAlign: layout.style.lineTextAlign,
+        textAlign: style.lineTextAlign,
         textDirection: TextDirection.ltr,
       );
       final activeTextPainter = pool.acquire(
-        textAlign: layout.style.lineTextAlign,
+        textAlign: style.lineTextAlign,
         textDirection: TextDirection.ltr,
       );
       final translationTextPainter = pool.acquire(
-        textAlign: layout.style.lineTextAlign,
+        textAlign: style.lineTextAlign,
         textDirection: TextDirection.ltr,
       );
 
-      textPainter.text = TextSpan(text: line.line.text, style: layout.style.textStyle);
+      textPainter.text = TextSpan(text: line.line.text, style: style.textStyle);
       textPainter.layout(maxWidth: layout.viewSize.width);
 
-      activeTextPainter.text = TextSpan(text: line.line.text, style: layout.style.activeStyle);
+      activeTextPainter.text =
+          TextSpan(text: line.line.text, style: style.activeStyle);
       activeTextPainter.layout(maxWidth: layout.viewSize.width);
 
       final hasTranslation = line.line.translation != null;
       if (hasTranslation) {
         translationTextPainter.text = TextSpan(
           text: line.line.translation,
-          style: layout.style.translationStyle,
+          style: style.translationStyle,
         );
         translationTextPainter.layout(maxWidth: layout.viewSize.width);
       }
@@ -172,7 +175,7 @@ class LyricLayout {
     }
     return LyricLayout._internal(
       lineMetrics,
-      layout.style,
+      style,
       layout.viewSize,
       layout.selectionAnchorPosition,
       layout.activeAnchorPosition,

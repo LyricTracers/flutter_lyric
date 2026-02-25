@@ -46,7 +46,7 @@ mixin LyricLayoutMixin<T extends StatefulWidget> on State<T> {
       return;
     }
     if (comparison == RenderComparison.paint) {
-      onLayoutChange(LyricLayout.updatePainters(l));
+      onLayoutChange(LyricLayout.updatePainters(l, newStyle: newStyle));
     }
   }
 
