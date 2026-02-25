@@ -96,9 +96,6 @@ mixin LyricLineHightlightMixin<T extends StatefulWidget>
       activeHighlightWidthNotifier.value = newWidth;
       return;
     }
-    if (_widthAnimation != null) {
-      _widthAnimation!.removeListener(_animationListener);
-    }
     _widthAnimation = Tween<double>(
       begin: currentWidth,
       end: newWidth,

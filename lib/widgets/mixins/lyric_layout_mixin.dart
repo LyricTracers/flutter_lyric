@@ -46,16 +46,7 @@ mixin LyricLayoutMixin<T extends StatefulWidget> on State<T> {
       return;
     }
     if (comparison == RenderComparison.paint) {
-      l.metrics.forEach((element) {
-        element.textPainter.text =
-            TextSpan(text: element.line.text, style: newStyle.textStyle);
-        element.activeTextPainter.text =
-            TextSpan(text: element.line.text, style: newStyle.activeStyle);
-        element.translationTextPainter.text = TextSpan(
-            text: element.line.translation, style: newStyle.translationStyle);
-      });
-      layout = l.copyWith(newStyle);
-      setState(() {});
+      onLayoutChange(LyricLayout.updatePainters(l));
     }
   }
 
