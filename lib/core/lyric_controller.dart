@@ -94,11 +94,21 @@ class LyricController {
   }
 
   void loadLyricModel(LyricModel lyricModel) {
+    final oldModel = lyricNotifier.value;
+    if (oldModel != null && oldModel != lyricModel) {
+      _disposeModelLines(oldModel);
+    }
     notifyEvent(LyricEvent.stopSelection);
     notifyEvent(LyricEvent.reset);
     lyricNotifier.value = lyricModel;
     activeIndexNotifiter.value = getIndexByProgress(progressNotifier.value);
     lyricOffset = lyricModel.offset;
+  }
+
+  void _disposeModelLines(LyricModel model) {
+    for (final line in model.lines) {
+      line.dispose();
+    }
   }
 
   void setProgress(Duration progress) {

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_lyric/utils/memory_pool.dart';
 
 /// 整首歌词
 class LyricModel {
@@ -41,6 +42,8 @@ class LyricLine {
     this.translation,
     this.words,
   });
+
+  void dispose() {}
 
   @override
   String toString() {
@@ -94,6 +97,13 @@ class LineMetrics {
     required this.activeTextPainter,
     required this.translationTextPainter,
   });
+
+  void dispose() {
+    final pool = TextPainterPool();
+    pool.release(textPainter);
+    pool.release(activeTextPainter);
+    pool.release(translationTextPainter);
+  }
 
   @override
   String toString() {

@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_lyric/core/lyric_model.dart';
 import 'package:flutter_lyric/core/lyric_style.dart';
+import 'package:flutter_lyric/utils/memory_pool.dart';
 
 class LyricLayout {
   final List<LineMetrics> metrics;
@@ -17,6 +18,12 @@ class LyricLayout {
       selectionAnchorPosition,
       activeAnchorPosition,
     );
+  }
+
+  void dispose() {
+    for (final metric in metrics) {
+      metric.dispose();
+    }
   }
 
   @override
@@ -115,35 +122,53 @@ class LyricLayout {
     LyricLayout layout,
   ) {
     final lineMetrics = <LineMetrics>[];
+    final pool = TextPainterPool();
     for (var line in layout.metrics) {
-      line.textPainter.markNeedsLayout();
-      line.activeTextPainter.markNeedsLayout();
-      line.translationTextPainter.markNeedsLayout();
-      line.textPainter.layout(maxWidth: layout.viewSize.width);
-      line.activeTextPainter.layout(maxWidth: layout.viewSize.width);
-      final hasTranslation = line.translationTextPainter.text != null;
+      final textPainter = pool.acquire(
+        textAlign: layout.style.lineTextAlign,
+        textDirection: TextDirection.ltr,
+      );
+      final activeTextPainter = pool.acquire(
+        textAlign: layout.style.lineTextAlign,
+        textDirection: TextDirection.ltr,
+      );
+      final translationTextPainter = pool.acquire(
+        textAlign: layout.style.lineTextAlign,
+        textDirection: TextDirection.ltr,
+      );
+
+      textPainter.text = line.textPainter.text;
+      textPainter.layout(maxWidth: layout.viewSize.width);
+
+      activeTextPainter.text = line.activeTextPainter.text;
+      activeTextPainter.layout(maxWidth: layout.viewSize.width);
+
+      final hasTranslation = translationTextPainter.text != null;
+      translationTextPainter.text = line.translationTextPainter.text;
       if (hasTranslation) {
-        line.translationTextPainter.layout(maxWidth: layout.viewSize.width);
+        translationTextPainter.layout(maxWidth: layout.viewSize.width);
       }
-      line.words;
-      final words = _calcWordMetrics(line.line, line.textPainter,
-          line.activeTextPainter, line.translationTextPainter);
-      lineMetrics.add(line.copyWith(
-        height: line.textPainter.height,
-        width: line.textPainter.width,
-        activeWidth: line.activeTextPainter.width,
-        activeHeight: line.activeTextPainter.height,
-        translationWidth:
-            hasTranslation ? line.translationTextPainter.width : 0,
-        translationHeight:
-            hasTranslation ? line.translationTextPainter.height : 0,
-        activeMetrics: line.activeTextPainter.computeLineMetrics(),
-        metrics: line.textPainter.computeLineMetrics(),
+
+      final words = _calcWordMetrics(
+          line.line, textPainter, activeTextPainter, translationTextPainter);
+      lineMetrics.add(LineMetrics(
+        line: line.line,
+        height: textPainter.height,
+        width: textPainter.width,
+        activeWidth: activeTextPainter.width,
+        activeHeight: activeTextPainter.height,
+        translationWidth: hasTranslation ? translationTextPainter.width : 0,
+        translationHeight: hasTranslation ? translationTextPainter.height : 0,
+        activeMetrics: activeTextPainter.computeLineMetrics(),
+        metrics: textPainter.computeLineMetrics(),
         words: words,
+        textPainter: textPainter,
+        activeTextPainter: activeTextPainter,
+        translationTextPainter: translationTextPainter,
       ));
     }
     return LyricLayout._internal(
-      layout.metrics,
+      lineMetrics,
       layout.style,
       layout.viewSize,
       layout.selectionAnchorPosition,
@@ -221,16 +246,17 @@ class LyricLayout {
   ) {
     final maxWidth = viewSize.width;
     final lineMetrics = <LineMetrics>[];
+    final pool = TextPainterPool();
     for (var line in model.lines) {
-      final textPainter = TextPainter(
+      final textPainter = pool.acquire(
         textAlign: style.lineTextAlign,
         textDirection: TextDirection.ltr,
       );
-      final activeTextPainter = TextPainter(
+      final activeTextPainter = pool.acquire(
         textAlign: style.lineTextAlign,
         textDirection: TextDirection.ltr,
       );
-      final translationTextPainter = TextPainter(
+      final translationTextPainter = pool.acquire(
         textAlign: style.lineTextAlign,
         textDirection: TextDirection.ltr,
       );

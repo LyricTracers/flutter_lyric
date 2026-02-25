@@ -9,6 +9,7 @@ mixin LyricLineHightlightMixin<T extends StatefulWidget>
     on State<T>, LyricLayoutMixin<T>, TickerProviderStateMixin<T> {
   late final AnimationController _animationController;
   Animation<double>? _widthAnimation;
+  late final CurvedAnimation _curvedAnimation;
 
   var activeHighlightWidthNotifier = ValueNotifier(0.0);
 
@@ -19,12 +20,12 @@ mixin LyricLineHightlightMixin<T extends StatefulWidget>
       duration: _kHighlightTransitionDuration,
     );
 
-    // 监听动画值的变化，并将最新值通知给 ValueNotifier
-    _animationController.addListener(() {
-      if (_widthAnimation != null) {
-        activeHighlightWidthNotifier.value = _widthAnimation!.value;
-      }
-    });
+    _curvedAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.linear,
+    );
+
+    _animationController.addListener(_animationListener);
 
     controller.activeIndexNotifiter.addListener(_onActiveIndexChange);
     controller.progressNotifier.addListener(updateHighlightWidth);
@@ -38,11 +39,19 @@ mixin LyricLineHightlightMixin<T extends StatefulWidget>
 
   @override
   void dispose() {
+    _curvedAnimation.dispose();
+    _animationController.removeListener(_animationListener);
     controller.activeIndexNotifiter.removeListener(_onActiveIndexChange);
     controller.progressNotifier.removeListener(updateHighlightWidth);
     _animationController.dispose();
     activeHighlightWidthNotifier.dispose();
     super.dispose();
+  }
+
+  void _animationListener() {
+    if (_widthAnimation != null) {
+      activeHighlightWidthNotifier.value = _widthAnimation!.value;
+    }
   }
 
   void updateHighlightWidth() {
@@ -81,21 +90,19 @@ mixin LyricLineHightlightMixin<T extends StatefulWidget>
   void _animateWidth(double newWidth) {
     final currentWidth = activeHighlightWidthNotifier.value;
 
-    // 1. 如果新宽度与当前宽度相同，不做任何事。
     if (currentWidth == newWidth) return;
     if (newWidth < currentWidth) {
       _animationController.stop();
       activeHighlightWidthNotifier.value = newWidth;
       return;
     }
-    // 线性动画，无论增减都线性过渡
+    if (_widthAnimation != null) {
+      _widthAnimation!.removeListener(_animationListener);
+    }
     _widthAnimation = Tween<double>(
       begin: currentWidth,
       end: newWidth,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.linear,
-    ));
+    ).animate(_curvedAnimation);
 
     _animationController
       ..reset()

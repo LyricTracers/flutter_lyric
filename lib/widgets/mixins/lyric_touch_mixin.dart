@@ -34,8 +34,6 @@ mixin LyricTouchMixin<T extends StatefulWidget>
 
   void _stopSelection(_) {
     stopFlingController();
-    _activeResumeDebouncer.dispose();
-    _selecteResumeDebouncer.dispose();
     _isDragging = false;
     controller.isSelectingNotifier.value = false;
     dragScrollY = null;
@@ -137,7 +135,6 @@ mixin LyricTouchMixin<T extends StatefulWidget>
       onVerticalDragDown: (details) {
         _isDragging = true;
         stopFlingController();
-        _activeResumeDebouncer.dispose();
       },
       onVerticalDragStart: (_) {
         controller.isSelectingNotifier.value = true;
@@ -154,8 +151,6 @@ mixin LyricTouchMixin<T extends StatefulWidget>
         _scheduleResumeActiveLine();
       },
       onVerticalDragEnd: (details) {
-        _activeResumeDebouncer.dispose();
-        _selecteResumeDebouncer.dispose();
         _isDragging = false;
         final velocity = -details.velocity.pixelsPerSecond.dy;
         _flingController.animateWith(
@@ -172,10 +167,11 @@ mixin LyricTouchMixin<T extends StatefulWidget>
 
   @override
   void dispose() {
+    _flingController.removeListener(_flingListener);
+    _flingController.removeStatusListener(_flingStatusListener);
     _flingController.dispose();
     _activeResumeDebouncer.dispose();
     _selecteResumeDebouncer.dispose();
-    _activeResumeDebouncer.dispose();
     controller.unregisterEvent(LyricEvent.stopSelection, _stopSelection);
     super.dispose();
   }

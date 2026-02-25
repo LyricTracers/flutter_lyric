@@ -25,6 +25,8 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
 
   late final AnimationController _exitAnimationController;
   late final AnimationController _enterAnimationController;
+  late final CurvedAnimation _exitAnimation;
+  late final CurvedAnimation _enterAnimation;
 
   @override
   void initState() {
@@ -34,6 +36,14 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
     controller.registerEvent(LyricEvent.reset, _reset);
     _exitAnimationController = AnimationController(vsync: this);
     _enterAnimationController = AnimationController(vsync: this);
+    _exitAnimation = CurvedAnimation(
+      parent: _exitAnimationController,
+      curve: style.switchExitCurve,
+    );
+    _enterAnimation = CurvedAnimation(
+      parent: _enterAnimationController,
+      curve: style.switchEnterCurve,
+    );
     _enterIndex = _exitIndex;
     controller.activeIndexNotifiter.addListener(onActiveIndexChange);
   }
@@ -45,6 +55,19 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
     _enterAnimationController.value = 1.0;
   }
 
+  void updateStyle() {
+    _exitAnimation.dispose();
+    _enterAnimation.dispose();
+    _exitAnimation = CurvedAnimation(
+      parent: _exitAnimationController,
+      curve: style.switchExitCurve,
+    );
+    _enterAnimation = CurvedAnimation(
+      parent: _enterAnimationController,
+      curve: style.switchEnterCurve,
+    );
+  }
+
   void onPlaySwitchAnimation(_) {
     _exitAnimationController.forward(from: 0);
     _enterAnimationController.forward(from: 0);
@@ -53,26 +76,17 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
   buildLineSwitch(
       Widget Function(BuildContext context, LyricLineSwitchState state)
           builder) {
-    final exitAnimation = CurvedAnimation(
-      parent: _exitAnimationController,
-      curve: style.switchExitCurve,
-    );
-    final enterAnimation = CurvedAnimation(
-      parent: _enterAnimationController,
-      curve: style.switchEnterCurve,
-    );
-
     return AnimatedBuilder(
-      animation: enterAnimation,
+      animation: _enterAnimation,
       builder: (context, child) {
         return AnimatedBuilder(
-            animation: exitAnimation,
+            animation: _exitAnimation,
             builder: (context, child) {
               return builder(
                   context,
                   LyricLineSwitchState(
-                    exitAnimationValue: exitAnimation.value,
-                    enterAnimationValue: enterAnimation.value,
+                    exitAnimationValue: _exitAnimation.value,
+                    enterAnimationValue: _enterAnimation.value,
                     exitIndex: _exitIndex,
                     enterIndex: _enterIndex,
                   ));
@@ -103,6 +117,8 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
 
   @override
   void dispose() {
+    _exitAnimation.dispose();
+    _enterAnimation.dispose();
     controller.unregisterEvent(LyricEvent.reset, _reset);
     _exitAnimationController.dispose();
     _enterAnimationController.dispose();

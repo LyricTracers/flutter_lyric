@@ -68,8 +68,15 @@ class _LyricViewState extends State<LyricView>
   void didUpdateWidget(covariant LyricView oldWidget) {
     if (widget.style != oldWidget.style) {
       onStyleChange();
+      updateStyle();
     }
     super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  void dispose() {
+    scrollYNotifier.dispose();
+    super.dispose();
   }
 
   @override

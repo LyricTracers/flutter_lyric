@@ -24,19 +24,22 @@ mixin LyricScrollMixin<T extends StatefulWidget>
 
   late final AnimationController _scrollController;
   Animation<double>? _translationAnimation;
+  late final VoidCallback _scrollListener;
+  CurvedAnimation? _curvedAnimation;
 
   @override
   void initState() {
     super.initState();
+    _scrollListener = () {
+      final value = _translationAnimation?.value;
+      if (!mounted || value == null || value == scrollY) {
+        return;
+      }
+      scrollY = value;
+    };
     _scrollController =
         AnimationController(vsync: this, duration: style.scrollDuration)
-          ..addListener(() {
-            final value = _translationAnimation?.value;
-            if (!mounted || value == null || value == scrollY) {
-              return;
-            }
-            scrollY = value;
-          });
+          ..addListener(_scrollListener);
     controller.registerEvent(LyricEvent.reset, _reset);
     controller.activeIndexNotifiter.addListener(playIndexListener);
   }
@@ -125,20 +128,24 @@ mixin LyricScrollMixin<T extends StatefulWidget>
         scrollY = target;
         return;
       }
-      final curvedAnimation = CurvedAnimation(
+      _curvedAnimation?.dispose();
+      _curvedAnimation = CurvedAnimation(
         parent: _scrollController,
         curve: style.scrollCurve,
       );
+      _translationAnimation?.removeListener(_scrollListener);
       _translationAnimation = Tween<double>(
         begin: scrollY,
         end: target,
-      ).animate(curvedAnimation);
+      ).animate(_curvedAnimation!);
       _scrollController.forward(from: 0);
     }
   }
 
   @override
   void dispose() {
+    _curvedAnimation?.dispose();
+    _scrollController.removeListener(_scrollListener);
     _scrollController.dispose();
     controller.unregisterEvent(LyricEvent.reset, _reset);
     controller.activeIndexNotifiter.removeListener(playIndexListener);
