@@ -293,6 +293,10 @@ class LyricStyle {
         return element.compareTo(otherElement);
       }
     }
+    if (switchExitCurve != other.switchExitCurve ||
+        switchEnterCurve != other.switchEnterCurve) {
+      return RenderComparison.paint;
+    }
     return RenderComparison.identical;
   }
 }

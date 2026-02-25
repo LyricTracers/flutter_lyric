@@ -55,6 +55,11 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
     _enterAnimationController.value = 1.0;
   }
 
+  @override
+  void onStyleChangeInternal() {
+    updateStyle();
+  }
+
   void updateStyle() {
     _exitAnimation.dispose();
     _enterAnimation.dispose();
