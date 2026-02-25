@@ -133,7 +133,6 @@ mixin LyricScrollMixin<T extends StatefulWidget>
         parent: _scrollController,
         curve: style.scrollCurve,
       );
-      _translationAnimation?.removeListener(_scrollListener);
       _translationAnimation = Tween<double>(
         begin: scrollY,
         end: target,
