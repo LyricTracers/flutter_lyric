@@ -25,8 +25,8 @@ mixin LyricLineSwitchMixin<T extends StatefulWidget>
 
   late final AnimationController _exitAnimationController;
   late final AnimationController _enterAnimationController;
-  late final CurvedAnimation _exitAnimation;
-  late final CurvedAnimation _enterAnimation;
+  late CurvedAnimation _exitAnimation;
+  late CurvedAnimation _enterAnimation;
 
   @override
   void initState() {
