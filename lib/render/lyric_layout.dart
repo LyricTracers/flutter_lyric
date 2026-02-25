@@ -137,15 +137,18 @@ class LyricLayout {
         textDirection: TextDirection.ltr,
       );
 
-      textPainter.text = line.textPainter.text;
+      textPainter.text = TextSpan(text: line.line.text, style: layout.style.textStyle);
       textPainter.layout(maxWidth: layout.viewSize.width);
 
-      activeTextPainter.text = line.activeTextPainter.text;
+      activeTextPainter.text = TextSpan(text: line.line.text, style: layout.style.activeStyle);
       activeTextPainter.layout(maxWidth: layout.viewSize.width);
 
-      final hasTranslation = translationTextPainter.text != null;
-      translationTextPainter.text = line.translationTextPainter.text;
+      final hasTranslation = line.line.translation != null;
       if (hasTranslation) {
+        translationTextPainter.text = TextSpan(
+          text: line.line.translation,
+          style: layout.style.translationStyle,
+        );
         translationTextPainter.layout(maxWidth: layout.viewSize.width);
       }
 

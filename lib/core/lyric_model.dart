@@ -99,10 +99,9 @@ class LineMetrics {
   });
 
   void dispose() {
-    final pool = TextPainterPool();
-    pool.release(textPainter);
-    pool.release(activeTextPainter);
-    pool.release(translationTextPainter);
+    TextPainterPool().release(textPainter);
+    TextPainterPool().release(activeTextPainter);
+    TextPainterPool().release(translationTextPainter);
   }
 
   @override
